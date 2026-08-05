@@ -1,8 +1,31 @@
-from mcp.server.fastmcp import FastMCP
 import base64
 import io
+
+try:
+    from mcp.server.fastmcp import FastMCP
+except ImportError:
+    # No MCP SDK, or a version that dropped mcp.server.fastmcp (mcp >= 2).
+    # The Streamlit app only needs the plain functions below, so fall back
+    # to a decorator that leaves them untouched.
+    FastMCP = None
+
+    class _PlainToolRegistry:
+        def __init__(self, name):
+            self.name = name
+
+        def tool(self, *args, **kwargs):
+            def decorator(fn):
+                return fn
+            return decorator
+
+        def run(self, *args, **kwargs):
+            raise RuntimeError(
+                "Cannot run as an MCP server: install 'mcp<2' "
+                "(mcp.server.fastmcp is unavailable)."
+            )
+
 # Initialize our MCP Server with a name
-mcp = FastMCP("Data Science Agent")
+mcp = FastMCP("Data Science Agent") if FastMCP else _PlainToolRegistry("Data Science Agent")
 
 # ── Tool stubs (we'll fill these in one by one) ──────────────────
 

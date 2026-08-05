@@ -6,5 +6,5 @@ scikit-learn
 matplotlib
 seaborn
 scipy
-mcp
+mcp<2
 python-dotenv

@@ -253,12 +253,14 @@ The uploaded CSV file is at: {file_path}
                 try:
                   while True:
                     response = client.messages.create(
-                        model="claude-opus-4-5",
-                        max_tokens=4096,
+                        model="claude-sonnet-5",
+                        max_tokens=16000,
                         system=system_prompt,
                         tools=tools,
                         messages=messages
                     )
+
+                    tool_results = {}
 
                     for block in response.content:
                         if hasattr(block, "text"):
@@ -272,6 +274,7 @@ The uploaded CSV file is at: {file_path}
                             with st.status(f"🔧 Running `{tool_name}`...", expanded=False) as status:
                                 st.json(tool_input)
                                 result = execute_tool(tool_name, tool_input)
+                                tool_results[block.id] = result
                                 status.update(label=f"✅ `{tool_name}` complete", state="complete")
 
                             if tool_name == "generate_chart" and (user_asked_for_chart or user_wants_full):
@@ -334,7 +337,7 @@ The uploaded CSV file is at: {file_path}
                             {
                                 "type": "tool_result",
                                 "tool_use_id": block.id,
-                                "content": execute_tool(block.name, block.input)
+                                "content": tool_results[block.id]
                             }
                             for block in response.content
                             if block.type == "tool_use"
